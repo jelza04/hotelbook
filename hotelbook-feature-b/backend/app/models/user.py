@@ -1,0 +1,31 @@
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Enum
+from sqlalchemy.orm import relationship
+from app.db.database import Base
+from datetime import datetime
+import enum
+
+class UserRole(str, enum.Enum):
+    STUDENT = "student"
+    FACULTY = "faculty"
+    STAFF = "staff"
+    HOD = "hod"
+    DEAN = "dean"
+    FINANCE = "finance"
+    ADMIN = "admin"
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, unique=True, index=True, nullable=False)
+    username = Column(String, unique=True, index=True, nullable=False)
+    hashed_password = Column(String, nullable=False)
+    full_name = Column(String, nullable=False)
+    role = Column(Enum(UserRole), nullable=False, default=UserRole.STUDENT)
+    department = Column(String, nullable=True)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    travel_requests = relationship("TravelRequest", back_populates="user")
+    approvals = relationship("Approval", back_populates="approver")
